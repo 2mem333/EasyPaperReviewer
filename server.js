@@ -27,7 +27,7 @@ function publicSettings() {
   const c = store.config();
   return { provider: c.provider, apiModel: c.apiModel, cliModel: c.cliModel, rules: c.rules, hasKey: !!(c.apiKey || process.env.ANTHROPIC_API_KEY) };
 }
-const settingsState = () => ({ settings: publicSettings(), claudeCode: !!claude.findCli() });
+const settingsState = () => ({ settings: publicSettings(), claudeCode: !!claude.findCli(), limits: claude.limits() });
 
 // Notlar okunamazsa makaleler yine açılsın, hata ayrıca gösterilsin.
 const allNotes = () => { try { return { notes: notes.list() }; } catch (e) { return { notes: [], notesError: e.message }; } };
@@ -63,6 +63,7 @@ const api = {
     store.save(); if (was !== c.provider) claude.switched();
     return settingsState();
   },
+  usage: async () => { await claude.probe(); return { limits: claude.limits() }; },
 };
 
 const server = http.createServer(async (req, res) => {

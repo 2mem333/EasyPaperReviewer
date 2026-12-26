@@ -30,8 +30,9 @@
     <div id="viewer"><div id="snip" hidden><div id="snip-box" hidden></div><p id="snip-tip">Sormak istediğin alanı fareyle çiz. Vazgeçmek için Esc.</p></div><div id="nothing" class="empty" hidden><p>Makalelerini seç. PDF'ler bu araştırmanın klasörüne kopyalanır ve burada sekme olarak açılır. PDF'leri pencereye sürükleyip bırakabilirsin de.</p><button id="add2" class="primary big">Makale ekle</button></div></div>
   </section>
   <div class="split bridge" data-pane="chat"><button id="fold-chat" class="fold" aria-expanded="true" title="Claude'u gizle" aria-label="Claude'u gizle"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></div>
-  <aside id="chat" aria-label="Claude"><div class="head"><span data-raw>Claude</span><button id="scope" class="ghost small" aria-haspopup="true" aria-expanded="false" title="Claude'un okuyacağı makaleler"></button><span class="grow"></span><button id="new-chat" class="ghost small">Yeni sohbet</button></div>
+  <aside id="chat" aria-label="Claude"><div class="head"><span data-raw>Claude</span><button id="scope" class="ghost small" aria-haspopup="true" aria-expanded="false" title="Claude'un okuyacağı makaleler"></button><button id="usage" class="ghost small" aria-haspopup="true" aria-expanded="false" title="Kullanım"></button><span class="grow"></span><button id="new-chat" class="ghost small">Yeni sohbet</button></div>
     <div id="scope-list" hidden></div>
+    <div id="usage-box" hidden></div>
     <div id="messages" aria-live="polite"></div>
     <form id="ask"><div id="quotes"></div><textarea id="input" rows="3" placeholder="Makaleler hakkında sor. PDF'ten metin seçersen soruya eklenir." aria-label="Mesaj"></textarea><div class="row"><span class="hint">Enter gönderir, Shift+Enter alt satır</span><button id="send" class="primary">Gönder</button></div></form>
   </aside>

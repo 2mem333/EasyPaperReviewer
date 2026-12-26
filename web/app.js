@@ -456,22 +456,54 @@ function drawScope() {
   $('scope-list').replaceChildren(el('p', { textContent: L('Claude soruna cevap verirken işaretli makaleleri okur.') }), el('div', { className: 'row' }, el('button', { type: 'button', className: 'ghost small', textContent: L('Hepsi'), onclick: () => { off.clear(); drawScope(); } }), el('button', { type: 'button', className: 'ghost small', textContent: L('Yalnızca bu sekme'), onclick: () => { tabs.forEach(t => t === cur ? off.delete(t.id) : off.add(t.id)); drawScope(); } })),
     ...tabs.map(t => el('label', {}, el('input', { type: 'checkbox', checked: !off.has(t.id), onchange: e => { e.target.checked ? off.delete(t.id) : off.add(t.id); $('scope').textContent = scopeIds().length ? L`${scopeIds().length} makale` : L('Makale seçili değil'); } }), el('span', { textContent: nameOf(t.id), data: raw })))); if (!tabs.length) $('scope-list').hidden = true;
 }
-$('scope').onclick = () => { const h = !$('scope-list').hidden; $('scope-list').hidden = h; $('scope').setAttribute('aria-expanded', !h); };
+// ---------- Kullanım ----------
+const WIN = { five_hour: '5 saatlik limit', seven_day: 'Haftalık limit' };
+const big = n => n < 1000 ? String(n) : (n / 1000).toFixed(n < 1e4 ? 1 : 0).replace('.', lang === 'en' ? '.' : ',') + (lang === 'en' ? 'k' : ' bin');
+const spentText = t => L`${big(t.fresh + t.cached + t.out)} token` + (t.cached ? ' ' + L`(${big(t.cached)} önbellekten)` : '');
+function when(sec) { const d = new Date(sec * 1000), loc = lang === 'en' ? 'en-GB' : 'tr-TR', time = d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }); return d.toDateString() === new Date().toDateString() ? L`bugün ${time}` : d.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' }) + ' ' + time; }
+let looking = false, lookErr = '';
+async function lookUsage() {
+  if (looking || chatAbort || !('limits' in S) || S.settings.provider !== 'cli' || Date.now() - (S.limits?.at || 0) < 120000) return;
+  looking = true; lookErr = ''; drawUsage(); try { Object.assign(S, await call('usage')); } catch (e) { lookErr = L(e.message); } looking = false; drawUsage();
+}
+function drawUsage() {
+  const W = Object.entries(S.limits?.windows || {}).filter(([k]) => WIN[k]).map(([k, w]) => ({ k, ...w, over: w.resets && w.resets * 1000 < Date.now() })), live = W.filter(w => !w.over), left = live.length ? Math.round(100 - Math.max(...live.map(w => w.used)) * 100) : null, api = S.settings.provider === 'api';
+  $('usage').textContent = left == null ? L('Kullanım') : L`%${left} kaldı`; $('usage').className = 'ghost small' + (left != null && left <= 20 ? ' low' : '');
+  const last = S.messages.findLast(m => m.tokens)?.tokens, rows = W.map(w => { const u = Math.round(w.used * 100), bar = el('i'); bar.style.width = (w.over ? 100 : 100 - u) + '%'; return el('div', { className: 'use' + (!w.over && u >= 80 ? ' low' : '') }, el('div', {}, el('b', { textContent: L(WIN[w.k]) }), el('span', { textContent: w.over ? L('sıfırlandı') : L`%${100 - u} kaldı` })), el('div', { className: 'ubar' }, bar), el('small', { textContent: w.over ? L('Sonraki sorunda güncellenir.') : w.resets ? L`Sıfırlanma: ${when(w.resets)}` : '' })); });
+  if (looking) rows.push(el('p', { textContent: L('Kullanım öğreniliyor…') })); else if (lookErr) rows.push(el('p', { textContent: lookErr }));
+  else if (!('limits' in S)) rows.push(el('p', { textContent: L('Program eski haliyle çalışıyor. Siyah pencereleri kapatıp Ai Paper Viewer.bat dosyasını yeniden aç.') }));
+  else if (!rows.length) rows.push(el('p', { textContent: api ? L('API anahtarı kullanıyorsun. Bunun plan limiti yok, harcadığın kadar ödersin.') : L("Claude'a bir soru sorunca planında ne kadar kaldığı burada görünür.") }));
+  if (last) rows.push(el('small', { textContent: L`Son cevap: ${spentText(last)}` })); if (S.limits?.at && W.length) rows.push(el('small', { textContent: L`Son güncelleme: ${when(S.limits.at / 1000)}. Bu kutuyu açınca yenilenir.` })); $('usage-box').replaceChildren(...rows);
+}
+const openBox = (id, box, on) => { $(box).hidden = !on; $(id).setAttribute('aria-expanded', on); };
+$('usage').onclick = () => { drawUsage(); openBox('scope', 'scope-list', false); openBox('usage', 'usage-box', $('usage-box').hidden); if (!$('usage-box').hidden) lookUsage(); };
+$('scope').onclick = () => { openBox('usage', 'usage-box', false); const h = !$('scope-list').hidden; $('scope-list').hidden = h; $('scope').setAttribute('aria-expanded', !h); };
 const TOOL = { Read: 'Okuyor', read_paper: 'Okuyor', Grep: 'Arıyor', search: 'Arıyor', Glob: 'Bakıyor' };
 const label = (text) => { const one = new Set(cites(text).map(c => c.id)).size < 2; return (id, page) => (one ? '' : briefName(id) + ', ') + L`s. ${page}`; };
 const paintAnswer = (box, text) => { box.innerHTML = md(text, label(text), id => papers.has(id)); };
 $('messages').addEventListener('click', e => { const c = e.target.closest('.cite'); if (c) showCite(c.dataset.id, Number(c.dataset.page), c.dataset.text); });
 const userBox = m => el('div', { className: 'msg user' }, ...(m.quotes || []).map(q => quoteBox(q)), ...(m.images || []).map(q => quoteBox(q)), el('div', { textContent: m.text }));
 const copyBtn = text => el('button', { type: 'button', className: 'copy', textContent: L('Kopyala'), onclick: guard(async e => { await navigator.clipboard.writeText(text.replace(/\[\[(\w{8}):(\d+)(?:\|[^\]]*)?\]\]/g, (_, id, p) => `(${briefName(id)}, ${L`s. ${p}`})`)); const b = e.target; b.textContent = L('Kopyalandı'); setTimeout(() => b.textContent = L('Kopyala'), 1500); }) });
+const foot = m => el('div', { className: 'foot' }, copyBtn(m.text), ...(m.tokens ? [el('span', { textContent: spentText(m.tokens), title: L('Bu soru için okunan ve yazılan toplam token. Önbellekten okunanlar çok daha az sayılır.') })] : []));
 function drawChat() {
+  drawUsage();
   const box = $('messages'); box.replaceChildren(); if (!S.messages.length) return box.append(el('p', { className: 'empty', textContent: L('Açık makalelerin hepsine birden soru sorabilirsin. Bir yeri fareyle seçersen soruya eklenir, cevaptaki sayfa numarasına tıklayınca o yer açılır.') }));
-  for (const m of S.messages) if (m.role === 'user') box.append(userBox(m)); else { const d = el('div', { className: 'msg' }); paintAnswer(d, m.text); box.append(d); if (m.cut) box.append(el('div', { className: 'tools', textContent: L('Cevap yarıda kaldı') })); if (m.text) box.append(copyBtn(m.text)); } box.scrollTop = box.scrollHeight;
+  for (const m of S.messages) if (m.role === 'user') box.append(userBox(m)); else { const d = el('div', { className: 'msg' }); paintAnswer(d, m.text); box.append(d); if (m.cut) box.append(el('div', { className: 'tools', textContent: L('Cevap yarıda kaldı') })); if (m.text) box.append(foot(m)); } box.scrollTop = box.scrollHeight;
 }
+// Cevap yazılırken aşağı kaydırma: kullanıcı yukarı çıktığı an bırakılır, kendisi en alta inince yeniden başlar.
+let follow = true, dragging = false, lastTop = 0;
+const toEnd = () => { if (follow && !dragging) { const b = $('messages'); b.scrollTop = b.scrollHeight; lastTop = b.scrollTop; } };
+{ const b = $('messages'), left = () => b.scrollHeight - b.scrollTop - b.clientHeight;
+  b.addEventListener('scroll', () => { const y = b.scrollTop; if (left() <= 2 || (y > lastTop && left() < 24)) follow = true; else if (y < lastTop) follow = false; lastTop = y; });
+  b.addEventListener('wheel', e => { if (e.deltaY < 0 && !e.ctrlKey && b.scrollTop > 0) follow = false; }, { passive: true });
+  b.addEventListener('pointerdown', e => { if (e.target === b && e.offsetX >= b.clientWidth) dragging = true; });
+  for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, () => { if (dragging) { dragging = false; follow = left() < 24; } }); }
 async function ask(message) {
   if (chatAbort || !message.trim()) return; const ids = [...new Set([...scopeIds(), ...quotes.map(q => q.id)])]; if (!ids.length) return toast(L('Önce bir makale aç'));
-  const box = $('messages'); box.querySelector('.empty')?.remove(); const near = () => box.scrollHeight - box.scrollTop - box.clientHeight < 90, down = () => box.scrollTop = box.scrollHeight;
+  const box = $('messages'); box.querySelector('.empty')?.remove(); let frame = 0;
   const Q = quotes.filter(q => !q.data).map(({ id, page, text, rects }) => ({ id, page, text, rects })), I = quotes.filter(q => q.data).map(({ id, page, data, thumb, rects }) => ({ id, page, data, thumb, rects })), u = { role: 'user', text: message, quotes: Q, images: I.map(({ data, ...x }) => ({ ...x, text: '' })) }, t = cur, page = t?.pages.length ? pageNow(t) : 1;
-  quotes = []; live = null; hidePop(); drawQuotes(); const ac = chatAbort = new AbortController(); $('send').textContent = L('Durdur'); const tools = el('div', { className: 'tools', textContent: L('Düşünüyor…') }), out = el('div', { className: 'msg' }); box.append(userBox(u), out, tools); down(); let text = '', cut = false;
+  quotes = []; live = null; hidePop(); drawQuotes(); const ac = chatAbort = new AbortController(); $('send').textContent = L('Durdur'); const tools = el('div', { className: 'tools', textContent: L('Düşünüyor…') }), out = el('div', { className: 'msg' }); box.append(userBox(u), out, tools); follow = true; toEnd(); let text = '', cut = false, spent = null;
+  const paint = () => { frame = 0; paintAnswer(out, text.replace(/\[\[?[^\]]*\]?$/, m => /^\[\[/.test(m) || m === '[' ? '' : m)); toEnd(); };
   try {
     const need = ids.filter(id => !papers.get(id)?.hasText); for (const [i, id] of need.entries()) { tools.textContent = L`Makaleler hazırlanıyor… ${i + 1 + '/' + need.length}`; texts.delete(id); await textsOf(id); ac.signal.throwIfAborted(); } tools.textContent = L('Düşünüyor…');
     const r = await fetch('/api/chat', { method: 'POST', signal: ac.signal, headers: { 'x-apv': '1', 'content-type': 'application/json' }, body: JSON.stringify({ message, scope: ids, active: t?.id, page, quotes: Q, images: I }) }); if (!r.ok) throw new Error(L((await r.json()).error));
@@ -479,18 +511,20 @@ async function ask(message) {
     for (;;) {
       const { done, value } = await rd.read(); if (done) break; buf += value; const lines = buf.split('\n'); buf = lines.pop();
       for (const l of lines) {
-        const o = JSON.parse(l), stick = near();
-        if (o.type === 'text') { text += o.text; paintAnswer(out, text.replace(/\[\[?[^\]]*\]?$/, m => /^\[\[/.test(m) || m === '[' ? '' : m)); tools.textContent = L('Yazıyor…'); }
+        const o = JSON.parse(l);
+        if (o.type === 'text') { text += o.text; frame ||= requestAnimationFrame(paint); tools.textContent = L('Yazıyor…'); }
         if (o.type === 'tool') { const id = (o.detail || '').match(/[0-9a-f]{8}(?=[\\/]|$)/)?.[0]; tools.textContent = L(TOOL[o.name] || 'Bakıyor') + (o.query ? ': ' + short(o.query, 50) : id && papers.has(id) ? ': ' + short(nameOf(id), 50) : '…'); }
+        if (o.type === 'tokens') spent = o.tokens;
+        if (o.type === 'limits') { S.limits = o.limits; drawUsage(); }
         if (o.type === 'notice') box.insertBefore(el('div', { className: 'tools', textContent: L(o.text) }), tools);
         if (o.type === 'error') { cut = true; box.insertBefore(el('div', { className: 'msg error', textContent: L(o.text) }), tools); }
-        if (stick) down();
+        if (o.type !== 'text') toEnd();
       }
     }
   } catch (e) { cut = true; const stop = e.name === 'AbortError'; box.insertBefore(el('div', { className: stop ? 'tools' : 'msg error', textContent: stop ? L('Durduruldu') : L(e.message) }), tools); }
   finally {
-    if (text.trim()) { paintAnswer(out, text); tools.before(copyBtn(text)); S.messages.push(u, { role: 'assistant', text, cut }); } else out.remove(); if (cut && !text.trim() && !$('input').value) { $('input').value = message; }
-    tools.remove(); chatAbort = null; $('send').textContent = L('Gönder');
+    cancelAnimationFrame(frame); if (text.trim()) { paintAnswer(out, text); const done = { role: 'assistant', text, cut, ...(spent ? { tokens: spent } : {}) }; tools.before(foot(done)); S.messages.push(u, done); drawUsage(); } else out.remove(); if (cut && !text.trim() && !$('input').value) { $('input').value = message; }
+    tools.remove(); toEnd(); chatAbort = null; $('send').textContent = L('Gönder');
   }
 }
 $('ask').onsubmit = e => { e.preventDefault(); if (chatAbort) return chatAbort.abort(); const v = $('input').value; if (v.trim()) { $('input').value = ''; ask(v); } };
@@ -517,7 +551,7 @@ $('clear-key').onclick = guard(async () => { Object.assign(S, await call('settin
 $('settings').onclose = guard(async () => {
   if ($('settings').returnValue !== 'ok') { root.dataset.theme = savedTheme; return; } keep.set('tema', root.dataset.theme);
   setLang(document.querySelector('[name=lang]:checked').value); if (S.research) { drawTabs(); drawLib(); drawToc(); drawNotes(); if (!chatAbort) drawChat(); drawQuotes(); showZoom(); } else drawHome();
-  Object.assign(S, await call('settings', { provider: document.querySelector('[name=provider]:checked').value, cliModel: $('cli-model').value, apiModel: $('api-model').value, apiKey: $('api-key').value, rules: $('rules').value })); $('api-key').value = '';
+  Object.assign(S, await call('settings', { provider: document.querySelector('[name=provider]:checked').value, cliModel: $('cli-model').value, apiModel: $('api-model').value, apiKey: $('api-key').value, rules: $('rules').value })); $('api-key').value = ''; if (S.research) drawUsage();
 });
 addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]') || !S?.research) return; const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey;

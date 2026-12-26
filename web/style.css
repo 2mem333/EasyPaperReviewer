@@ -310,3 +310,8 @@ body,.finder{font-feature-settings:"cv11","ss03";letter-spacing:-.006em}button,s
 /* Üst çubuğu çalışma alanından ayıran çizgi ve gölge */
 #bar{position:relative;z-index:6;border-bottom:1px solid #bcc2ce;box-shadow:0 2px 7px #0000001f}[data-theme=dark] #bar{background:#202122;border-bottom-color:#4a4c4e;box-shadow:0 2px 8px #000000a0}
 #work{padding-top:7px;background:var(--strip)}[data-theme=dark] #work{background:var(--bg)}
+/* Kullanım */
+#usage{color:var(--muted);font-variant-numeric:tabular-nums}#usage.low{color:var(--bad)}#usage-box{border-bottom:1px solid var(--line);background:var(--side);padding:11px 14px 12px;display:flex;flex-direction:column;gap:11px;flex:none}#usage-box p{margin:0;font-size:13px;color:var(--muted)}#usage-box small{color:var(--muted);font-size:12px;line-height:1.45}#usage-box>small+small{margin-top:-7px}
+.use>div:first-child{display:flex;justify-content:space-between;font-size:13px}.use b{font-weight:600}.ubar{height:7px;border-radius:9px;background:var(--line);margin:5px 0 3px;overflow:hidden}.ubar i{display:block;height:100%;border-radius:9px;background:var(--accent)}.use.low .ubar i{background:var(--bad)}.use.low span{color:var(--bad)}
+.foot{display:flex;align-items:center;gap:8px;margin-top:-6px}.foot .copy{margin:0}.foot span{color:var(--muted);font-size:12px;cursor:help}[data-theme=dark] #usage-box{background:#202122}
+#chat .head{gap:4px;flex-wrap:wrap;height:auto;min-height:38px}#chat .head .small{padding-left:7px;padding-right:7px;white-space:nowrap}
