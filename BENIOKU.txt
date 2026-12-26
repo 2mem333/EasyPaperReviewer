@@ -1,0 +1,47 @@
+AI PAPER VIEWER
+
+Makaleleri sekmelerde okuyup Claude'a soru sorduğun yerel uygulama.
+
+Gerekenler
+1. Node.js 20 veya üstü (https://nodejs.org)
+2. Claude bağlantısı, ikisinden biri:
+   - Claude Code kurulu ve giriş yapılmış (Claude aboneliğini kullanır)
+   - Anthropic API anahtarı (kullandıkça ödenir)
+
+Açmak: "Ai Paper Viewer.bat" dosyasına çift tıkla. Siyah pencere açık kaldığı sürece çalışır.
+Kapatmak: O pencereyi kapat.
+
+Araştırmalar
+- Açılışta "Araştırmalarım" ekranı gelir. + ile yeni araştırma oluşturulur, yerini sen seçersin.
+  Yer seçmezsen bu klasördeki "Araştırmalar" klasörüne konur.
+- Her araştırma bir klasördür:
+    *.pdf            makalelerin
+    notlar.json      bütün boyaman, altını çizmen ve notların
+    arastirma.json   araştırmanın adı ve açık sekmeler
+    Çıkarılanlar     araştırmadan çıkardığın PDF'ler (silinmez)
+- Klasörü kopyalayıp başka bilgisayarda "Var olan klasörü aç" ile açabilirsin.
+
+Makale eklemek
+- "Makale ekle" düğmesi ya da PDF'leri pencereye sürüklemek. PDF'ler araştırma klasörüne kopyalanır, aslına dokunulmaz.
+- PDF'leri doğrudan araştırma klasörüne de atabilirsin, pencereye dönünce listede görünür.
+
+Not almak
+- Metni fareyle seç: renge basınca boyanır, A ile altı çizilir, "Not ekle" ile not yazılır.
+- Boyalı yere tıklayınca notu açılır. Bütün notlar "Notlar" panelinde görünür.
+- Notlar PDF'in içine yazılmaz, notlar.json dosyasında durur.
+
+Claude'a sormak
+- Soru, sağ üstte işaretli olan makalelerin hepsine gider.
+- PDF'ten metin seçersen soruya eklenir. "Soruya ekle" dersen birden çok makaleden alıntı biriktirebilirsin.
+- Şekil, tablo, formül ve taranmış sayfalar için "Alan seç" düğmesine bas (Alt+S), alanı fareyle çiz. Görüntüsü soruya eklenir.
+- Cevaptaki sayfa etiketine tıklayınca o yer açılır ve alıntı işaretlenir.
+
+Dosyaların nerede?
+- Makaleler ve notlar: araştırma klasöründe.
+- Ayarlar, sohbetler, metin kopyaları ve notların günlük yedeği: %LOCALAPPDATA%\AiPaperViewer
+- Bu programı silmeden önce "Araştırmalar" klasörünü başka yere taşı.
+
+Kısayollar
+Ctrl+O makale aç, Ctrl+F bul, Alt+1..9 sekmeye geç, Alt+W sekmeyi kapat, Ctrl + ve - yakınlaştır.
+
+Kullanılan açık kaynak: PDF.js (Apache 2.0), Inter yazı tipi (OFL).

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ai Paper Viewer</title><link rel="icon" href="icon.svg"><script src="tema.js"></script><link rel="stylesheet" href="style.css"></head>
+<body>
+<header id="bar">
+  <img src="icon.svg" alt="" width="22" height="22"><b id="brand" data-raw>Ai Paper Viewer</b>
+  <span id="crumbs" hidden><button id="go-home" class="ghost">‹ Araştırmalarım</button><b id="rname" data-raw></b><button id="add" class="primary" title="Ctrl+O">Makale ekle</button></span>
+  <span class="grow"></span>
+  <span id="panes" hidden><button id="toggle-lib" class="ghost" aria-pressed="true">Makaleler</button>
+  <button id="toggle-notes" class="ghost" aria-pressed="true">Notlar</button>
+  <button id="toggle-chat" class="ghost" aria-pressed="true">Claude</button></span>
+  <button id="open-settings" class="ghost">Ayarlar</button>
+</header>
+<main id="home" hidden><div class="inner"><h1>Araştırmalarım</h1><p class="lead">Her araştırma bilgisayarında bir klasördür. Makalelerin ve notların orada durur.</p><div id="banner" hidden></div><div id="cards"></div><button id="open-existing" class="ghost">Var olan klasörü aç</button></div></main>
+<main id="work" hidden>
+  <nav id="lib" aria-label="Makaleler"><div class="head seg" role="tablist"><button id="seg-lib" role="tab" aria-selected="true">Makaleler</button><button id="seg-toc" role="tab" aria-selected="false">İçindekiler</button></div><div id="tree"></div><div id="toc" hidden></div></nav>
+  <div class="split bridge" data-pane="lib" data-side="left"><button id="fold-lib" class="fold" aria-expanded="true" title="Makale listesini gizle" aria-label="Makale listesini gizle"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg></button></div>
+  <section id="notes" aria-label="Notlar"><div class="head"><span class="seg2" role="tablist"><button id="notes-one" role="tab" aria-selected="true">Bu makale</button><button id="notes-all" role="tab" aria-selected="false">Tümü</button></span><span class="grow"></span><button id="note-new" class="ghost small" title="Metne bağlı olmayan bir not ekle">+ Not</button></div>
+    <div id="note-tools"><input id="note-q" placeholder="Notlarda ara" aria-label="Notlarda ara" spellcheck="false" autocomplete="off"><button id="note-copy" class="ghost small" title="Listedeki notları metin olarak kopyala">Kopyala</button></div><div id="note-list"></div></section>
+  <div class="split bridge" data-pane="notes" data-side="left"><button id="fold-notes" class="fold" aria-expanded="true" title="Notları gizle" aria-label="Notları gizle"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg></button></div>
+  <section id="view-pane">
+    <div id="tabs" role="tablist" aria-label="Açık makaleler"></div>
+    <div class="head" id="tools" hidden>
+      <span class="pageno"><input id="page" inputmode="numeric" aria-label="Sayfa numarası"><span id="page-total"></span></span>
+      <span class="sep"></span><button id="zoom-out" class="ghost small" aria-label="Küçült" title="Küçült">−</button><button id="zoom-fit" class="ghost small" title="Genişliğe sığdır"><span id="zoom">Sığdır</span></button><button id="zoom-in" class="ghost small" aria-label="Büyüt" title="Büyüt">+</button>
+      <span class="grow"></span>
+      <button id="snap" class="ghost small" aria-pressed="false" title="Fareyle bir alan çiz, görüntüsü Claude'a gitsin (Alt+S)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5V3.2A1.2 1.2 0 0 1 3.2 2H5M11 2h1.8A1.2 1.2 0 0 1 14 3.2V5M14 11v1.8a1.2 1.2 0 0 1-1.2 1.2H11M5 14H3.2A1.2 1.2 0 0 1 2 12.8V11M5.5 8h5M8 5.5v5"/></svg>Alan seç</button><button id="open-find" class="ghost small" title="Ctrl+F">Bul</button>
+    </div>
+    <form id="find" hidden><div class="f-box"><input id="find-q" placeholder="Makalede bul" aria-label="Makalede bul" spellcheck="false" autocomplete="off"><span id="find-n"></span></div><button type="button" id="find-prev" class="ghost small" aria-label="Önceki" title="Önceki (Shift+Enter)">↑</button><button type="submit" class="ghost small" aria-label="Sonraki" title="Sonraki (Enter)">↓</button><button type="button" id="find-all" class="ghost small" aria-pressed="false">Tüm sekmelerde</button><button type="button" id="find-close" class="ghost small" aria-label="Kapat" title="Kapat (Esc)">×</button><div id="find-list" hidden></div></form>
+    <div id="viewer"><div id="snip" hidden><div id="snip-box" hidden></div><p id="snip-tip">Sormak istediğin alanı fareyle çiz. Vazgeçmek için Esc.</p></div><div id="nothing" class="empty" hidden><p>Makalelerini seç. PDF'ler bu araştırmanın klasörüne kopyalanır ve burada sekme olarak açılır. PDF'leri pencereye sürükleyip bırakabilirsin de.</p><button id="add2" class="primary big">Makale ekle</button></div></div>
+  </section>
+  <div class="split bridge" data-pane="chat"><button id="fold-chat" class="fold" aria-expanded="true" title="Claude'u gizle" aria-label="Claude'u gizle"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></div>
+  <aside id="chat" aria-label="Claude"><div class="head"><span data-raw>Claude</span><button id="scope" class="ghost small" aria-haspopup="true" aria-expanded="false" title="Claude'un okuyacağı makaleler"></button><span class="grow"></span><button id="new-chat" class="ghost small">Yeni sohbet</button></div>
+    <div id="scope-list" hidden></div>
+    <div id="messages" aria-live="polite"></div>
+    <form id="ask"><div id="quotes"></div><textarea id="input" rows="3" placeholder="Makaleler hakkında sor. PDF'ten metin seçersen soruya eklenir." aria-label="Mesaj"></textarea><div class="row"><span class="hint">Enter gönderir, Shift+Enter alt satır</span><button id="send" class="primary">Gönder</button></div></form>
+  </aside>
+</main>
+<div id="pop" role="toolbar" aria-label="Seçili metin" hidden><span class="dots"><button type="button" data-color="yellow" title="Sarı" aria-label="Sarı"></button><button type="button" data-color="green" title="Yeşil" aria-label="Yeşil"></button><button type="button" data-color="blue" title="Mavi" aria-label="Mavi"></button><button type="button" data-color="pink" title="Pembe" aria-label="Pembe"></button></span><button data-do="underline" title="Altını çiz" aria-label="Altını çiz"><u>A</u></button><button data-do="note">Not ekle</button><i></i><button data-do="pin">Soruya ekle</button><button data-do="explain">Açıkla</button><button data-do="translate">Türkçeye çevir</button></div>
+<div id="note-pop" hidden></div>
+<dialog id="new-box"><h2>Yeni araştırma</h2><form id="new-form"><label>Adı <input id="new-name" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Örnek: Yırtık belge birleştirme"></label><label>Klasörün yeri <span class="row"><input id="new-where" readonly><button type="button" id="new-change" class="ghost">Değiştir</button></span></label><p id="new-path"></p><p id="new-error" class="bad" hidden></p><div class="row end"><button type="button" id="new-cancel" class="ghost">Vazgeç</button><button class="primary">Oluştur</button></div></form></dialog>
+<dialog id="browser"><h2 id="browser-title">Makale seç</h2><div id="places"></div><form id="path-form" class="row"><input id="path" aria-label="Klasör yolu" spellcheck="false"><button class="ghost">Git</button></form><div id="dirs"></div><div class="row end"><button type="button" id="pick-all" class="ghost">Hepsini seç</button><span class="grow"></span><button type="button" id="browser-cancel" class="ghost">Vazgeç</button><button type="button" id="browser-open" class="primary">Aç</button></div></dialog>
+<dialog id="settings"><h2>Ayarlar</h2><form method="dialog" id="settings-form">
+  <div class="pair">
+  <fieldset><legend>Tema</legend><div class="themes"><label><input type="radio" name="theme" value="light"><i class="swatch light"></i>Açık</label><label><input type="radio" name="theme" value="dark"><i class="swatch night"></i>Koyu</label></div></fieldset>
+  <fieldset><legend>Dil</legend><div class="themes"><label><input type="radio" name="lang" value="tr"><span lang="tr" data-raw>Türkçe</span></label><label><input type="radio" name="lang" value="en"><span lang="en" data-raw>English</span></label></div></fieldset>
+  </div>
+  <fieldset><legend>Claude bağlantısı</legend>
+    <label class="radio"><input type="radio" name="provider" value="cli"><span><b data-raw>Claude Code</b><small id="cli-state"></small></span></label>
+    <div class="sub"><label>Model <select id="cli-model"><option value="">Claude Code'un varsayılanı</option><option value="sonnet">Sonnet</option><option value="opus">Opus</option><option value="haiku">Haiku</option></select></label></div>
+    <label class="radio"><input type="radio" name="provider" value="api"><span><b>API anahtarı</b><small>Abonelikten ayrı, kullandıkça ödenir. Anahtar bu bilgisayarda düz metin olarak saklanır.</small></span></label>
+    <div class="sub"><label>Model <select id="api-model"><option value="claude-sonnet-5-6">Sonnet 5.6</option><option value="claude-opus-5-6">Opus 5.6</option><option value="claude-haiku-5-5">Haiku 5.5</option></select></label><label>Anahtar <input id="api-key" type="password" autocomplete="off"></label><button type="button" id="clear-key" class="ghost small">Kayıtlı anahtarı sil</button></div>
+  </fieldset>
+  <fieldset><legend>Claude için kalıcı talimat</legend><textarea id="rules" rows="3" placeholder="Örnek: Cevapları kısa ver, teknik terimlerin İngilizcesini parantez içinde yaz."></textarea></fieldset>
+  <div class="row end"><button type="button" id="settings-cancel" class="ghost">Vazgeç</button><button class="primary" value="ok">Kaydet</button></div></form></dialog>
+<dialog id="ask-box"><form method="dialog"><h2 id="ask-title"></h2><p id="ask-text"></p><input id="ask-input" hidden spellcheck="false"><div class="row end" id="ask-buttons"></div></form></dialog>
+<div id="drop" hidden><p>PDF'leri bırak, araştırmaya eklensin</p></div>
+<div id="toast" role="alert" hidden></div>
+<script type="module" src="app.js"></script>
+</body></html>

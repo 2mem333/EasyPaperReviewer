@@ -1,0 +1,13 @@
+{
+  "name": "easy-paper-reviewer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A local PDF reader for research papers: tabs, highlights and notes, and a Claude assistant that reads all open papers.",
+  "author": "Melih Efe Sevinç",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}

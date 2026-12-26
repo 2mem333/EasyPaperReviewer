@@ -1,0 +1,13 @@
+node_modules/
+*.log
+.env*
+
+# Research folders hold your papers and notes. Never commit them.
+/Araştırmalar/
+*.pdf
+notlar.json
+arastirma.json
+
+# Settings can hold an API key. The app keeps them outside this folder; never commit a copy.
+ayarlar.json
+sohbet.json

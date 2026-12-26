@@ -1,0 +1,9 @@
+* text=auto
+*.bat text eol=crlf
+*.woff2 binary
+*.png binary
+*.wasm binary
+*.bcmap binary
+*.pfb binary
+*.ttf binary
+web/lib/** -diff linguist-vendored
